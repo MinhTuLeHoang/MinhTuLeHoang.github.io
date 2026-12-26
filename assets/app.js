@@ -334,20 +334,73 @@ if (!prefersReducedMotion) {
     }
   }
 
-  if (!CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) {
-    const reveals = document.querySelectorAll('.reveal');
-    reveals.forEach((el) => el.classList.add('is-fallback-hidden'));
+  const reveals = [...document.querySelectorAll('.reveal')];
+  if (reveals.length > 0) {
+    let lastScrollY = window.scrollY;
+    let scrollingDown = true;
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        const currentY = window.scrollY;
+        if (currentY !== lastScrollY) {
+          scrollingDown = currentY > lastScrollY;
+          lastScrollY = currentY;
+        }
+      },
+      { passive: true }
+    );
+
+    // Initialize starting states so above-the-fold stays visible and below-the-fold is primed
+    reveals.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.92) {
+        el.classList.add('is-reveal-static');
+      } else {
+        el.classList.add('is-reveal-hidden');
+      }
+    });
+
     const io = new IntersectionObserver(
       (entries) => {
+        let staggerIdx = 0;
         entries.forEach((entry) => {
+          const el = entry.target;
+
           if (entry.isIntersecting) {
-            entry.target.classList.add('is-fallback-visible');
-            io.unobserve(entry.target);
+            if (el.classList.contains('is-reveal-static')) return;
+
+            if (scrollingDown) {
+              const delay = Math.min(staggerIdx * 70, 280);
+              staggerIdx += 1;
+              el.style.setProperty('--reveal-delay', `${delay}ms`);
+              el.classList.remove('is-reveal-hidden');
+              el.classList.add('is-reveal-visible');
+            } else {
+              // Entering while scrolling up: show immediately with no animation
+              el.style.removeProperty('--reveal-delay');
+              el.classList.remove('is-reveal-hidden', 'is-reveal-visible');
+              el.classList.add('is-reveal-static');
+            }
+          } else {
+            const rect = entry.boundingClientRect;
+            if (rect.top >= window.innerHeight - 60) {
+              // Exited off the bottom (user scrolled UP past it): reset so downward scroll replays
+              el.style.removeProperty('--reveal-delay');
+              el.classList.remove('is-reveal-visible', 'is-reveal-static');
+              el.classList.add('is-reveal-hidden');
+            } else if (rect.bottom <= 60) {
+              // Exited off the top (user scrolled DOWN past it): lock static so scrolling UP shows no animation
+              el.style.removeProperty('--reveal-delay');
+              el.classList.remove('is-reveal-hidden', 'is-reveal-visible');
+              el.classList.add('is-reveal-static');
+            }
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
     );
+
     reveals.forEach((el) => io.observe(el));
   }
 }

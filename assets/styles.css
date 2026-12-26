@@ -938,37 +938,34 @@ body {
   opacity: 1;
 }
 
-/* Scroll-Driven Reveal Animation (native CSS + IntersectionObserver fallback) */
+/* Directional Scroll Reveal (replays on downward entry, static when scrolling up) */
 @media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes reveal-up {
-      from {
-        opacity: 0;
-        transform: translateY(26px) scale(0.98);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+  @keyframes reveal-enter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 30px, 0) scale(0.975);
     }
-
-    .reveal {
-      animation: reveal-up auto var(--ease-out-expo) both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 36%;
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
     }
   }
-}
 
-.reveal.is-fallback-hidden {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.6s var(--ease-out-expo), transform 0.6s var(--ease-out-expo);
-}
+  .reveal.is-reveal-hidden {
+    opacity: 0;
+    transform: translate3d(0, 30px, 0) scale(0.975);
+  }
 
-.reveal.is-fallback-visible {
-  opacity: 1;
-  transform: translateY(0);
+  .reveal.is-reveal-visible {
+    animation: reveal-enter 0.68s var(--ease-out-expo) both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  .reveal.is-reveal-static {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
 }
 
 /* About & Craft Pillars */
