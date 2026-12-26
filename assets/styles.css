@@ -87,7 +87,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--nav-height) + 1.5rem);
+  scroll-padding-top: var(--nav-height);
   background-color: var(--bg);
 }
 
@@ -236,7 +236,7 @@ body {
 }
 
 .section {
-  padding-block: clamp(4.25rem, 8vw, 7rem);
+  padding-block: clamp(2.75rem, 4.5vw, 3.75rem) clamp(3.5rem, 6vw, 5.5rem);
   position: relative;
 }
 
