@@ -795,6 +795,65 @@ body {
   -webkit-user-select: none;
 }
 
+@media (pointer: fine) {
+  .hero-visual.is-closed .code-atom {
+    cursor: none;
+  }
+}
+
+/* Custom Cursor: default arrow + spinning gear (preloaded on window close) */
+.atom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0);
+  will-change: transform, opacity;
+  transition: opacity 0.12s ease;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
+}
+
+.atom-cursor.is-visible {
+  opacity: 1;
+}
+
+.atom-cursor-arrow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 24px;
+}
+
+.atom-cursor-gear {
+  position: absolute;
+  top: 13px;
+  left: 14px;
+  width: 15px;
+  height: 15px;
+  color: #14e2c1;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .atom-cursor.is-visible .atom-cursor-gear {
+    animation: atom-gear-spin var(--gear-dur, 1.8s) linear infinite;
+  }
+}
+
+@keyframes atom-gear-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .atom-glow {
   position: absolute;
   inset: -14px;

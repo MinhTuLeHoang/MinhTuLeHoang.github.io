@@ -493,10 +493,43 @@ if (heroVisual && winCloseBtn && codeAtom && atomOrbitMain && atomOrbitOuter && 
     }, 800);
   }
 
+  let atomCursorEl = null;
+
+  function preloadAtomCursor() {
+    if (!isFinePointer || atomCursorEl) return;
+    const el = document.createElement('div');
+    el.id = 'atom-cursor';
+    el.className = 'atom-cursor';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `
+      <svg class="atom-cursor-arrow" viewBox="0 0 20 24" fill="none" aria-hidden="true">
+        <path d="M2.2 1.8L2.2 19.6L6.7 15.3L10.1 22.1L12.8 20.8L9.5 14.1L15.6 13.7L2.2 1.8Z" fill="#0F172A" stroke="#F8FAFC" stroke-width="1.6" stroke-linejoin="round"/>
+      </svg>
+      <svg class="atom-cursor-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.4" fill="#0B1117"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+      </svg>
+    `;
+    document.body.appendChild(el);
+    atomCursorEl = el;
+    // Force early style/layer warm-up so first hover shows instantly
+    void el.offsetWidth;
+  }
+
+  function hideAtomCursor() {
+    atomCursorEl?.classList.remove('is-visible');
+  }
+
+  function updateAtomCursorPos(e) {
+    if (!atomCursorEl) return;
+    atomCursorEl.style.transform = `translate3d(${(e.clientX - 2).toFixed(1)}px, ${(e.clientY - 2).toFixed(1)}px, 0)`;
+  }
+
   function triggerExplosionAndRestore() {
     if (isExploding) return;
     isExploding = true;
     isHovering = false;
+    hideAtomCursor();
 
     // Explode & pop the window open IMMEDIATELY on the exact same frame — zero pause, zero frozen electrons
     spawnExplosion();
@@ -528,18 +561,23 @@ if (heroVisual && winCloseBtn && codeAtom && atomOrbitMain && atomOrbitOuter && 
 
     if (!isExploding) {
       if (isHovering) {
-        // Longer, more rewarding ramp (~3.6s continuous hover)
-        energy = Math.min(1, energy + dt * 0.28);
+        // >10s continuous hover (~11.4s) to reach 100% and explode
+        energy = Math.min(1, energy + dt * 0.088);
       } else {
-        energy = Math.max(0, energy - dt * 0.45);
+        energy = Math.max(0, energy - dt * 0.16);
       }
     }
 
-    // Keep electrons spinning smoothly even during the explosion fade-out
-    const angularSpeed = 0.72 + Math.pow(energy, 1.85) * 19.5;
+    // Slower starting speed & gradual acceleration, keeps spinning into explosion
+    const angularSpeed = 0.38 + Math.pow(energy, 2.15) * 14.5;
     electronEls.forEach((item) => {
       item.angle += angularSpeed * item.spec.dir * dt;
     });
+
+    if (atomCursorEl) {
+      const gearDur = Math.max(0.28, 1.8 - energy * 1.48);
+      atomCursorEl.style.setProperty('--gear-dur', `${gearDur.toFixed(2)}s`);
+    }
 
     renderAtom();
 
@@ -559,6 +597,7 @@ if (heroVisual && winCloseBtn && codeAtom && atomOrbitMain && atomOrbitOuter && 
   winCloseBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (isClosed) return;
+    preloadAtomCursor();
     isClosed = true;
     isExploding = false;
     isHovering = false;
@@ -570,13 +609,22 @@ if (heroVisual && winCloseBtn && codeAtom && atomOrbitMain && atomOrbitOuter && 
     startLoop();
   });
 
-  codeAtom.addEventListener('pointerenter', () => {
+  codeAtom.addEventListener('pointerenter', (e) => {
     if (!isClosed || isExploding) return;
+    preloadAtomCursor();
     isHovering = true;
+    updateAtomCursorPos(e);
+    atomCursorEl?.classList.add('is-visible');
+  });
+
+  codeAtom.addEventListener('pointermove', (e) => {
+    if (!isClosed || isExploding) return;
+    updateAtomCursorPos(e);
   });
 
   codeAtom.addEventListener('pointerleave', () => {
     isHovering = false;
+    hideAtomCursor();
   });
 }
 
