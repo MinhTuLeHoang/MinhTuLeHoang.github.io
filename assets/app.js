@@ -1,4 +1,4 @@
-import { fuzzySearch } from './fuzzy-search.js';
+import { initCommandPalette } from './command-palette.js';
 
 // Minh Tú Lê Hoàng — Portfolio Interactive Layer
 // Zero-dependency, compositor-first, progressive enhancement
@@ -243,139 +243,58 @@ document.querySelectorAll('[data-copy-email]').forEach((el) => {
 });
 
 /* --------------------------------------------------------------------------
-   10. Command Palette (<dialog> + Cmd/Ctrl + K + Fuzzy Search)
+   10. Shared Command Palette (portfolio + blog posts fuzzy search)
    -------------------------------------------------------------------------- */
-const cmdDialog = document.getElementById('cmd-dialog');
-const cmdOpenBtn = document.getElementById('cmd-open-btn');
-const cmdInput = document.getElementById('cmd-input');
-const cmdList = cmdDialog?.querySelector('.cmd-list');
-const cmdEmpty = document.getElementById('cmd-empty');
-const cmdEmptyQuery = document.getElementById('cmd-empty-query');
-const cmdEntries = [...document.querySelectorAll('.cmd-item')].map((btn, order) => ({
-  btn,
-  li: btn.closest('li'),
-  label: btn.querySelector('span')?.textContent?.trim() || btn.textContent?.trim() || '',
-  meta: btn.querySelector('small')?.textContent?.trim() || '',
-  keywords: btn.dataset.keywords || '',
-  order,
-}));
+const isBlogPage = window.location.pathname.includes('/blogs');
 
-let visibleButtons = cmdEntries.map((e) => e.btn);
-let activeIndex = -1;
+const sharedItems = isBlogPage
+  ? [
+      { label: 'All Blog Posts', meta: '/blogs/', keywords: 'blog index articles notes', href: '/blogs/' },
+      { label: 'Back to Portfolio', meta: 'Home', keywords: 'portfolio home minhtu', href: '/' },
+      { label: 'Toggle Dark / Light Theme', meta: 'Action', keywords: 'mode appearance color', action: 'theme' },
+      { label: 'Copy Email Address', meta: 'Clipboard', keywords: 'mail contact gmail', action: 'copy-email', email: 'minhtulehoang1302@gmail.com' },
+      { label: 'Visit GitHub Profile', meta: 'External', keywords: 'code repos', href: 'https://github.com/MinhTuLeHoang', external: true },
+      { label: 'Visit LinkedIn Profile', meta: 'External', keywords: 'social network', href: 'https://www.linkedin.com/in/minh-t%c3%ba-l%c3%aa-ho%c3%a0ng-b679761b6/', external: true },
+    ]
+  : [
+      { label: 'About Me', meta: 'Section', keywords: 'bio profile', href: '#about' },
+      { label: 'Experience & Education', meta: 'Section', keywords: 'work career school hcmut tdn zalopay', href: '#experience' },
+      { label: 'Projects Showcase', meta: 'Section', keywords: 'work portfolio apps', href: '#projects' },
+      { label: 'Tech Stack', meta: 'Section', keywords: 'skills tools languages toolbox', href: '#stack' },
+      { label: 'Open Tech Blog', meta: '/blogs/', keywords: 'articles writing notes', href: './blogs/' },
+      { label: 'Toggle Dark / Light Theme', meta: 'Action', keywords: 'mode appearance color', action: 'theme' },
+      { label: 'Copy Email Address', meta: 'Clipboard', keywords: 'mail contact gmail', action: 'copy-email', email: 'minhtulehoang1302@gmail.com' },
+      { label: 'Visit GitHub Profile', meta: 'External', keywords: 'code repos', href: 'https://github.com/MinhTuLeHoang', external: true },
+      { label: 'Visit LinkedIn Profile', meta: 'External', keywords: 'social network', href: 'https://www.linkedin.com/in/minh-t%c3%ba-l%c3%aa-ho%c3%a0ng-b679761b6/', external: true },
+    ];
 
-function syncActiveItem({ scroll = false } = {}) {
-  cmdEntries.forEach(({ btn }) => {
-    const isAct = visibleButtons[activeIndex] === btn;
-    btn.classList.toggle('is-active', isAct);
-    btn.setAttribute('aria-selected', String(isAct));
-  });
-  if (scroll && activeIndex >= 0 && visibleButtons[activeIndex]) {
-    visibleButtons[activeIndex].scrollIntoView({ block: 'nearest' });
-  }
+async function loadBlogPostsForPalette() {
+  const res = await fetch('/blogs/posts-index.json');
+  if (!res.ok) return [];
+  const posts = await res.json();
+  return posts.map((post) => ({
+    label: post.title,
+    meta: 'Blog Post',
+    keywords: [post.description || '', ...(post.tags || []), post.slug || ''].join(' '),
+    href: post.url,
+  }));
 }
 
-function openPalette() {
-  if (!cmdDialog) return;
-  if (!cmdDialog.open) cmdDialog.showModal();
-  if (cmdInput) {
-    cmdInput.value = '';
-    filterCommands('');
-    requestAnimationFrame(() => cmdInput.focus());
-  }
-}
-
-function closePalette() {
-  if (cmdDialog?.open) cmdDialog.close();
-}
-
-function filterCommands(query) {
-  const trimmed = query.trim();
-  const ranked = fuzzySearch(cmdEntries, trimmed);
-  const matchedSet = new Set(ranked.map((r) => r.item));
-
-  visibleButtons = ranked.map((r) => r.item.btn);
-
-  if (cmdList) {
-    ranked.forEach(({ item }) => {
-      if (item.li) {
-        item.li.hidden = false;
-        cmdList.appendChild(item.li);
-      }
-    });
-    cmdEntries.forEach((entry) => {
-      if (!matchedSet.has(entry) && entry.li) {
-        entry.li.hidden = true;
-      }
-    });
-    if (cmdEmpty) cmdList.appendChild(cmdEmpty);
-  }
-
-  const hasResults = visibleButtons.length > 0;
-  if (cmdEmpty) {
-    cmdEmpty.hidden = hasResults;
-    if (!hasResults && cmdEmptyQuery) {
-      cmdEmptyQuery.textContent = trimmed;
-    }
-  }
-
-  activeIndex = hasResults ? 0 : -1;
-  syncActiveItem({ scroll: false });
-}
-
-cmdOpenBtn?.addEventListener('click', openPalette);
-
-cmdDialog?.addEventListener('click', (e) => {
-  if (e.target === cmdDialog) closePalette();
-});
-
-cmdInput?.addEventListener('input', (e) => {
-  filterCommands(e.target.value);
-});
-
-cmdInput?.addEventListener('keydown', (e) => {
-  if (visibleButtons.length === 0) return;
-
-  if (e.key === 'ArrowDown') {
-    e.preventDefault();
-    activeIndex = (activeIndex + 1) % visibleButtons.length;
-    syncActiveItem({ scroll: true });
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault();
-    activeIndex = (activeIndex - 1 + visibleButtons.length) % visibleButtons.length;
-    syncActiveItem({ scroll: true });
-  } else if (e.key === 'Enter' && activeIndex >= 0) {
-    e.preventDefault();
-    visibleButtons[activeIndex].click();
-  }
-});
-
-cmdEntries.forEach(({ btn }) => {
-  btn.addEventListener('click', () => {
-    const action = btn.dataset.action;
-    const href = btn.dataset.href;
-    closePalette();
-    if (action === 'theme') {
-      toggleTheme();
-    } else if (action === 'copy-email') {
-      const email = btn.dataset.email || 'minhtulehoang1302@gmail.com';
+initCommandPalette({
+  items: sharedItems,
+  loadExtraItems: loadBlogPostsForPalette,
+  placeholder: isBlogPage
+    ? 'Search blog posts, tags, or commands...'
+    : 'Jump to section, search posts, toggle theme...',
+  handlers: {
+    onTheme: () => toggleTheme(),
+    onCopyEmail: (email) => {
       navigator.clipboard?.writeText(email).then(
         () => showToast(`Copied ${email}`),
         () => showToast(email)
       );
-    } else if (href?.startsWith('#')) {
-      document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
-    } else if (href) {
-      window.open(href, '_blank', 'noopener,noreferrer');
-    }
-  });
-});
-
-document.addEventListener('keydown', (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault();
-    if (cmdDialog?.open) closePalette();
-    else openPalette();
-  }
+    },
+  },
 });
 
 /* --------------------------------------------------------------------------

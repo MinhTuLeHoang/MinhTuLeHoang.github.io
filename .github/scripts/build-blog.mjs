@@ -298,6 +298,15 @@ function htmlShell({ title, description, canonicalPath, depthPrefix, bodyHtml })
       </nav>
 
       <div class="nav-actions">
+        <button id="cmd-open-btn" class="icon-btn" type="button" aria-label="Open command palette">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <span>Menu</span>
+          <span class="kbd-hint">⌘ + K</span>
+        </button>
+
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">
           <svg class="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -479,6 +488,17 @@ function main() {
       'utf8'
     );
   }
+
+  // 4. Emit lightweight JSON search index for the shared Command Palette
+  const searchIndex = posts.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    description: p.description,
+    tags: p.tags,
+    date: p.date,
+    url: `/blogs/${p.slug}/`,
+  }));
+  writeFileSync(join(OUT_DIR, 'posts-index.json'), `${JSON.stringify(searchIndex, null, 2)}\n`, 'utf8');
 
   console.log(`Built ${posts.length} blog post(s) into ${OUT_DIR}`);
 }

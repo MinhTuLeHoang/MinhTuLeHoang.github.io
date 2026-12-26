@@ -1,0 +1,14 @@
+[
+  {
+    "slug": "system-design",
+    "title": "System Design: Scaling from 1 to 10,000 Users",
+    "description": "A practical walkthrough of scaling a web system from a single user to 10k concurrent readers — vertical vs horizontal scaling, load balancers, database replication, and caching.",
+    "tags": [
+      "System Design",
+      "Backend",
+      "Architecture"
+    ],
+    "date": "2022-05-15",
+    "url": "/blogs/system-design/"
+  }
+]
