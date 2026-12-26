@@ -224,17 +224,13 @@ $ minhtu --status
 
           <!-- Hidden Orbital Code Atom revealed when the window is closed -->
           <div class="code-atom-stage" id="code-atom-stage" aria-hidden="true">
-            <button type="button" class="code-atom" id="code-atom" aria-label="Hover or click to energize and reopen code window">
+            <div class="code-atom" id="code-atom" role="img" aria-label="Orbital code atom">
               <span class="atom-glow" aria-hidden="true"></span>
               <span class="atom-orbit atom-orbit--outer" id="atom-orbit-outer" aria-hidden="true"></span>
               <span class="atom-orbit atom-orbit--main" id="atom-orbit-main" aria-hidden="true"></span>
-              <svg class="atom-progress" viewBox="0 0 116 116" aria-hidden="true">
-                <circle class="atom-progress-ring" id="atom-progress-ring" cx="58" cy="58" r="54"></circle>
-              </svg>
               <span class="atom-nucleus" id="atom-nucleus" aria-hidden="true">&lt;/&gt;</span>
-              <span class="atom-fx-layer" id="atom-fx-layer" aria-hidden="true"></span>
-            </button>
-            <p class="atom-hint" id="atom-hint">Hover to energize · or tap</p>
+            </div>
+            <span class="atom-fx-layer" id="atom-fx-layer" aria-hidden="true"></span>
           </div>
         </div>
       </div>
