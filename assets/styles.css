@@ -639,9 +639,16 @@ body {
   margin-top: 0.25rem;
 }
 
-/* Interactive 3D Code Lab Card in Hero */
+/* Interactive 3D Code Lab Card in Hero + Orbital Atom Easter Egg */
 .hero-visual {
   perspective: 1100px;
+  display: grid;
+  align-items: center;
+}
+
+.hero-visual > .code-card,
+.hero-visual > .code-atom-stage {
+  grid-area: 1 / 1;
 }
 
 .code-card {
@@ -652,8 +659,34 @@ body {
   box-shadow: var(--shadow-lg);
   overflow: hidden;
   transform-style: preserve-3d;
-  transition: transform 0.28s var(--ease-out-expo), border-color 0.25s ease;
+  transition:
+    transform 0.42s var(--ease-out-expo),
+    opacity 0.34s ease,
+    border-color 0.25s ease;
   contain: layout style paint;
+}
+
+.hero-visual.is-closed .code-card {
+  opacity: 0;
+  transform: scale(0.84) translateY(10px);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-visual.is-restoring .code-card {
+    animation: window-pop-in 0.56s var(--ease-spring) both;
+  }
+}
+
+@keyframes window-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.68) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 .code-card::before {
@@ -684,21 +717,257 @@ body {
   background: var(--bg-elevated);
 }
 
+/* macOS Traffic Light Buttons */
 .window-dots {
   display: flex;
   align-items: center;
-  gap: 0.42rem;
+  gap: 0.48rem;
 }
 
-.window-dots span {
+.win-dot {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: rgba(15, 20, 26, 0.72);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.22);
+  transition: transform 0.16s var(--ease-spring), filter 0.16s ease;
+}
+
+.win-dot svg {
+  width: 8px;
+  height: 8px;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.14s ease, transform 0.16s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.window-dots:hover .win-dot svg,
+.win-dot:focus-visible svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.win-dot--close { background: #ff5f56; color: #4d0000; }
+.win-dot--min { background: #ffbd2e; color: #5c3c00; }
+.win-dot--max { background: #27c93f; color: #00450a; }
+
+.win-dot:active {
+  transform: scale(0.86);
+  filter: brightness(0.92);
+}
+
+/* Orbital Code Atom Easter Egg */
+.code-atom-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.15rem;
+  opacity: 0;
+  transform: scale(0.76);
+  pointer-events: none;
+  transition: opacity 0.36s ease, transform 0.45s var(--ease-spring);
+  position: relative;
+}
+
+.hero-visual.is-closed .code-atom-stage {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.code-atom {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  width: 248px;
+  height: 248px;
+  border-radius: 50%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--accent);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.atom-glow {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 38% 32%, rgba(20, 226, 193, 0.24), transparent 58%),
+    radial-gradient(circle at 68% 72%, rgba(255, 122, 89, 0.22), transparent 56%);
+  filter: blur(22px);
+  opacity: calc(0.65 + var(--energy, 0) * 0.6);
+  transform: scale(calc(1 + var(--energy, 0) * 0.28));
+  transition: opacity 0.15s ease;
+}
+
+.atom-orbit {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.atom-orbit--main {
+  width: 174px;
+  height: 174px;
+  border: 1.5px dashed rgba(20, 226, 193, 0.34);
+  transition: border-color 0.2s ease;
+}
+
+.code-atom.is-energizing .atom-orbit--main {
+  border-color: rgba(20, 226, 193, 0.65);
+}
+
+.atom-orbit--outer {
+  width: 222px;
+  height: 222px;
+  border: 1px dashed rgba(255, 122, 89, 0.26);
+  opacity: 0;
+  transform: scale(0.88);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.atom-orbit--outer.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.atom-electron {
+  position: absolute;
+  top: 50%;
+  left: 50%;
   width: 10px;
   height: 10px;
+  margin: -5px 0 0 -5px;
   border-radius: 50%;
+  background: var(--e-color, #14e2c1);
+  box-shadow: 0 0 10px var(--e-color, #14e2c1);
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 
-.window-dots span:nth-child(1) { background: #ff5f56; }
-.window-dots span:nth-child(2) { background: #ffbd2e; }
-.window-dots span:nth-child(3) { background: #27c93f; }
+.atom-progress {
+  position: absolute;
+  width: 118px;
+  height: 118px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.atom-progress-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 339.29;
+  stroke-dashoffset: 339.29;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 6px rgba(20, 226, 193, 0.6));
+}
+
+.atom-nucleus {
+  position: relative;
+  z-index: 2;
+  width: 98px;
+  height: 98px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #141e2b;
+  border: 1.5px solid rgba(56, 189, 248, 0.42);
+  font-family: var(--font-mono);
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #14e2c1;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.45),
+    0 0 calc(var(--energy, 0) * 34px) rgba(20, 226, 193, 0.55);
+  transition: border-color 0.2s ease;
+  will-change: transform;
+}
+
+:root[data-theme="light"] .atom-nucleus {
+  background: #0f172a;
+}
+
+.atom-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 5;
+}
+
+.atom-shockwave {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 98px;
+  height: 98px;
+  margin: -49px 0 0 -49px;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 28px rgba(20, 226, 193, 0.8), inset 0 0 20px rgba(255, 122, 89, 0.5);
+  animation: shockwave-boom 0.56s var(--ease-out-expo) forwards;
+}
+
+@keyframes shockwave-boom {
+  from {
+    transform: scale(0.5);
+    opacity: 1;
+  }
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+.atom-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  background: var(--s-color, #14e2c1);
+  box-shadow: 0 0 12px var(--s-color, #14e2c1);
+  animation: spark-burst var(--s-dur, 0.55s) var(--ease-out-expo) forwards;
+}
+
+@keyframes spark-burst {
+  from {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, 0px))) scale(0.1);
+    opacity: 0;
+  }
+}
+
+.atom-hint {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.03em;
+  transition: opacity 0.25s ease;
+}
+
+.code-atom.is-energizing + .atom-hint {
+  color: var(--accent);
+}
 
 .code-tabs {
   display: flex;

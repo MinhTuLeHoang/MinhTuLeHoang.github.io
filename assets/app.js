@@ -392,3 +392,218 @@ if (!prefersReducedMotion) {
     reveals.forEach((el) => io.observe(el));
   }
 }
+
+/* --------------------------------------------------------------------------
+   12. Hero Code Window Close -> Orbital Atom -> Explosion -> Restore
+   -------------------------------------------------------------------------- */
+const heroVisual = document.getElementById('hero-visual');
+const winCloseBtn = document.getElementById('win-close-btn');
+const codeAtom = document.getElementById('code-atom');
+const codeAtomStage = document.getElementById('code-atom-stage');
+const atomOrbitMain = document.getElementById('atom-orbit-main');
+const atomOrbitOuter = document.getElementById('atom-orbit-outer');
+const atomProgressRing = document.getElementById('atom-progress-ring');
+const atomNucleus = document.getElementById('atom-nucleus');
+const atomFxLayer = document.getElementById('atom-fx-layer');
+const atomHint = document.getElementById('atom-hint');
+
+if (heroVisual && winCloseBtn && codeAtom && atomOrbitMain && atomOrbitOuter && atomNucleus && atomFxLayer) {
+  const RING_CIRCUMFERENCE = 339.29;
+  const MAIN_RADIUS = 87;
+  const OUTER_RADIUS = 111;
+
+  // 2 base electrons (always visible) + 6 extra electrons that spawn as energy rises
+  const ELECTRON_SPECS = [
+    { ring: 'main', color: '#ff7a59', baseAngle: -Math.PI * 0.58, threshold: 0, dir: 1 },
+    { ring: 'main', color: '#14e2c1', baseAngle: Math.PI * 0.42, threshold: 0, dir: 1 },
+    { ring: 'main', color: '#38bdf8', baseAngle: Math.PI * 0.92, threshold: 0.16, dir: 1 },
+    { ring: 'main', color: '#f5b942', baseAngle: -Math.PI * 0.08, threshold: 0.30, dir: 1 },
+    { ring: 'outer', color: '#14e2c1', baseAngle: 0, threshold: 0.44, dir: -1 },
+    { ring: 'outer', color: '#ff7a59', baseAngle: Math.PI, threshold: 0.58, dir: -1 },
+    { ring: 'outer', color: '#38bdf8', baseAngle: Math.PI * 0.5, threshold: 0.72, dir: -1 },
+    { ring: 'outer', color: '#f5b942', baseAngle: Math.PI * 1.5, threshold: 0.84, dir: -1 },
+  ];
+
+  const electronEls = ELECTRON_SPECS.map((spec) => {
+    const el = document.createElement('span');
+    el.className = 'atom-electron';
+    el.style.setProperty('--e-color', spec.color);
+    el.style.opacity = spec.threshold === 0 ? '1' : '0';
+    codeAtom.appendChild(el);
+    return { el, spec, angle: spec.baseAngle };
+  });
+
+  let isClosed = false;
+  let isHovering = false;
+  let isAutoCharging = false;
+  let isExploding = false;
+  let energy = 0;
+  let rafId = null;
+  let lastTs = 0;
+
+  function renderAtom() {
+    codeAtom.style.setProperty('--energy', energy.toFixed(3));
+    codeAtom.classList.toggle('is-energizing', energy > 0.02);
+    atomOrbitOuter.classList.toggle('is-visible', energy > 0.28);
+
+    if (atomProgressRing) {
+      atomProgressRing.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - energy));
+    }
+
+    // Subtle nucleus shake & scale as it nears critical energy
+    if (energy > 0.1 && !prefersReducedMotion) {
+      const shake = Math.pow(energy, 2.2) * 3.8;
+      const dx = (Math.random() - 0.5) * 2 * shake;
+      const dy = (Math.random() - 0.5) * 2 * shake;
+      const scale = 1 + energy * 0.12;
+      atomNucleus.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
+    } else {
+      atomNucleus.style.transform = '';
+    }
+
+    electronEls.forEach(({ el, spec, angle }) => {
+      const radius = spec.ring === 'main' ? MAIN_RADIUS : OUTER_RADIUS;
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+      const visible = spec.threshold === 0 || energy >= spec.threshold;
+      const scale = visible ? (spec.threshold === 0 ? 1 + energy * 0.25 : Math.min(1, (energy - spec.threshold) * 8) * (0.95 + energy * 0.25)) : 0.2;
+      el.style.opacity = visible ? '1' : '0';
+      el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
+    });
+
+    if (atomHint) {
+      if (isExploding) atomHint.textContent = 'BOOM! Restoring...';
+      else if (energy > 0.72) atomHint.textContent = 'CRITICAL! Keep hovering...';
+      else if (energy > 0.15) atomHint.textContent = `Energizing ${Math.round(energy * 100)}%`;
+      else atomHint.textContent = 'Hover to energize · or tap';
+    }
+  }
+
+  function spawnExplosion() {
+    atomFxLayer.innerHTML = '';
+
+    const shockwave = document.createElement('span');
+    shockwave.className = 'atom-shockwave';
+    atomFxLayer.appendChild(shockwave);
+
+    const colors = ['#14e2c1', '#ff7a59', '#38bdf8', '#f5b942', '#f1f5f9'];
+    const count = 24;
+    for (let i = 0; i < count; i += 1) {
+      const spark = document.createElement('span');
+      spark.className = 'atom-spark';
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.28;
+      const dist = 75 + Math.random() * 115;
+      const size = 4 + Math.random() * 7;
+      spark.style.width = `${size.toFixed(1)}px`;
+      spark.style.height = `${size.toFixed(1)}px`;
+      spark.style.setProperty('--s-color', colors[i % colors.length]);
+      spark.style.setProperty('--sx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+      spark.style.setProperty('--sy', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+      spark.style.setProperty('--s-dur', `${(0.42 + Math.random() * 0.26).toFixed(2)}s`);
+      atomFxLayer.appendChild(spark);
+    }
+
+    setTimeout(() => {
+      atomFxLayer.innerHTML = '';
+    }, 800);
+  }
+
+  function triggerExplosionAndRestore() {
+    if (isExploding) return;
+    isExploding = true;
+    isAutoCharging = false;
+    isHovering = false;
+    renderAtom();
+    spawnExplosion();
+
+    setTimeout(() => {
+      isClosed = false;
+      isExploding = false;
+      energy = 0;
+      electronEls.forEach((item) => {
+        item.angle = item.spec.baseAngle;
+      });
+      heroVisual.classList.remove('is-closed');
+      heroVisual.classList.add('is-restoring');
+      codeAtomStage?.setAttribute('aria-hidden', 'true');
+      renderAtom();
+
+      setTimeout(() => {
+        heroVisual.classList.remove('is-restoring');
+      }, 600);
+    }, 340);
+  }
+
+  function tick(ts) {
+    if (!isClosed) {
+      rafId = null;
+      lastTs = 0;
+      return;
+    }
+
+    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+    lastTs = ts;
+
+    if (!isExploding) {
+      if (isHovering || isAutoCharging) {
+        energy = Math.min(1, energy + dt * 0.5);
+      } else {
+        energy = Math.max(0, energy - dt * 0.65);
+      }
+
+      // Exponential acceleration: calm cruise -> hyper-spin
+      const angularSpeed = 0.72 + Math.pow(energy, 1.9) * 18.5;
+      electronEls.forEach((item) => {
+        item.angle += angularSpeed * item.spec.dir * dt;
+      });
+
+      renderAtom();
+
+      if (energy >= 1) {
+        triggerExplosionAndRestore();
+      }
+    }
+
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startLoop() {
+    if (rafId !== null) return;
+    lastTs = 0;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  winCloseBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (isClosed) return;
+    isClosed = true;
+    isExploding = false;
+    isHovering = false;
+    isAutoCharging = false;
+    energy = 0;
+    heroVisual.classList.remove('is-restoring');
+    heroVisual.classList.add('is-closed');
+    codeAtomStage?.setAttribute('aria-hidden', 'false');
+    renderAtom();
+    startLoop();
+  });
+
+  codeAtom.addEventListener('pointerenter', () => {
+    if (!isClosed || isExploding) return;
+    isHovering = true;
+  });
+
+  codeAtom.addEventListener('pointerleave', () => {
+    isHovering = false;
+  });
+
+  codeAtom.addEventListener('click', () => {
+    if (!isClosed || isExploding) return;
+    if (prefersReducedMotion) {
+      triggerExplosionAndRestore();
+      return;
+    }
+    isAutoCharging = true;
+  });
+}
+
