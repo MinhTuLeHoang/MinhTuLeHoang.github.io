@@ -817,7 +817,7 @@ body {
     animation: marquee-scroll 30s linear infinite;
   }
 
-  .marquee-band[data-paused="true"] .marquee-track {
+  .marquee-band:hover .marquee-track {
     animation-play-state: paused;
   }
 }
@@ -852,27 +852,6 @@ body {
 
 .marquee-item:nth-child(even) .marquee-dot {
   background: var(--accent-2);
-}
-
-.marquee-toggle {
-  flex-shrink: 0;
-  margin-right: var(--gutter);
-  margin-left: 0.75rem;
-  appearance: none;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-secondary);
-  border-radius: 8px;
-  padding: 0.34rem 0.65rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-
-.marquee-toggle:hover {
-  color: var(--text);
-  border-color: var(--accent);
 }
 
 /* Interactive Spotlight Card surface */
