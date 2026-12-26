@@ -536,7 +536,6 @@ body {
   margin: 0 0 1.25rem;
   color: var(--text);
   cursor: default;
-  transition: transform 0.32s var(--ease-out-expo), text-shadow 0.32s var(--ease-out-expo);
 }
 
 .hero-title .accent-underline {
@@ -561,30 +560,26 @@ body {
   transition: transform 0.35s var(--ease-out-expo), opacity 0.25s ease, box-shadow 0.28s ease;
 }
 
-.hero-title:hover {
-  text-shadow: 0 10px 30px rgba(20, 226, 193, 0.16);
+.hero-title .accent-underline:hover {
+  text-shadow: 0 10px 30px rgba(20, 226, 193, 0.22);
 }
 
-.hero-title:hover .accent-underline::after {
+.hero-title .accent-underline:hover::after {
   opacity: 1;
   box-shadow: 0 0 14px rgba(20, 226, 193, 0.45);
 }
 
-:root[data-theme="light"] .hero-title:hover {
-  text-shadow: 0 10px 26px rgba(5, 150, 126, 0.16);
+:root[data-theme="light"] .hero-title .accent-underline:hover {
+  text-shadow: 0 10px 26px rgba(5, 150, 126, 0.18);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-title:hover {
-    transform: translateY(-2px);
-  }
-
-  .hero-title:hover .accent-underline {
+  .hero-title .accent-underline:hover {
     transform: translateY(-3px) rotate(-1.5deg) scale(1.04);
     filter: brightness(1.08);
   }
 
-  .hero-title:hover .accent-underline::after {
+  .hero-title .accent-underline:hover::after {
     transform: scaleX(1.06) scaleY(1.25);
     animation: hero-underline-shimmer 1.6s linear infinite;
   }
