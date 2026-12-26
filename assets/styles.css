@@ -955,6 +955,12 @@ body {
   gap: 1rem;
 }
 
+.pillars-grid .spot-card {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .pillar-num {
   font-family: var(--font-mono);
   font-size: 0.74rem;
