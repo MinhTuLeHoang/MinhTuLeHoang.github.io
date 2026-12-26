@@ -198,19 +198,6 @@ copyCodeBtn?.addEventListener('click', async () => {
 });
 
 /* --------------------------------------------------------------------------
-   7. Marquee Pause/Play Control (WCAG 2.2.2)
-   -------------------------------------------------------------------------- */
-const marqueeBand = document.getElementById('marquee-band');
-const marqueeToggle = document.getElementById('marquee-toggle');
-
-marqueeToggle?.addEventListener('click', () => {
-  const paused = marqueeBand?.dataset.paused === 'true';
-  if (marqueeBand) marqueeBand.dataset.paused = String(!paused);
-  marqueeToggle.textContent = paused ? 'Pause' : 'Play';
-  marqueeToggle.setAttribute('aria-label', paused ? 'Pause skills ticker' : 'Play skills ticker');
-});
-
-/* --------------------------------------------------------------------------
    8. Project Filter Tabs (with View Transitions)
    -------------------------------------------------------------------------- */
 const filterBtns = document.querySelectorAll('.filter-btn');
