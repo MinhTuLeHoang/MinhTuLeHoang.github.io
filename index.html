@@ -633,36 +633,6 @@ $ minhtu --status
     </div>
   </footer>
 
-  <!-- Command Palette Dialog (Cmd/Ctrl + K) -->
-  <dialog id="cmd-dialog" class="cmd-dialog" aria-label="Quick command palette">
-    <div class="cmd-search-wrap">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"></circle>
-        <path d="m20 20-3.5-3.5"></path>
-      </svg>
-      <input id="cmd-input" class="cmd-input" type="search" placeholder="Jump to section, toggle theme, open links..." autocomplete="off" />
-    </div>
-    <ul class="cmd-list" role="listbox">
-      <li><button class="cmd-item" type="button" data-href="#about"><span>About Me</span><small>Section</small></button></li>
-      <li><button class="cmd-item" type="button" data-href="#experience"><span>Experience &amp; Education</span><small>Section</small></button></li>
-      <li><button class="cmd-item" type="button" data-href="#projects"><span>Projects Showcase</span><small>Section</small></button></li>
-      <li><button class="cmd-item" type="button" data-href="#stack"><span>Tech Stack</span><small>Section</small></button></li>
-      <li><button class="cmd-item" type="button" data-href="./blogs/"><span>Open Tech Blog</span><small>/blogs/</small></button></li>
-      <li><button class="cmd-item" type="button" data-action="theme"><span>Toggle Dark / Light Theme</span><small>Action</small></button></li>
-      <li><button class="cmd-item" type="button" data-action="copy-email" data-email="minhtulehoang1302@gmail.com"><span>Copy Email Address</span><small>Clipboard</small></button></li>
-      <li><button class="cmd-item" type="button" data-href="https://github.com/MinhTuLeHoang"><span>Visit GitHub Profile</span><small>External</small></button></li>
-      <li><button class="cmd-item" type="button" data-href="https://www.linkedin.com/in/minh-t%c3%ba-l%c3%aa-ho%c3%a0ng-b679761b6/"><span>Visit LinkedIn Profile</span><small>External</small></button></li>
-      <li id="cmd-empty" class="cmd-empty" hidden>
-        <strong>No matching commands</strong>
-        <span>No results for <code id="cmd-empty-query"></code>. Try another keyword.</span>
-      </li>
-    </ul>
-    <div class="cmd-foot">
-      <span>↑↓ Navigate · Enter Open · Esc Close</span>
-      <span>⌘ + K / Ctrl + K</span>
-    </div>
-  </dialog>
-
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
