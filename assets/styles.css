@@ -240,11 +240,6 @@ body {
   position: relative;
 }
 
-.section--deferred {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 760px;
-}
-
 .section-header {
   display: flex;
   flex-wrap: wrap;
