@@ -54,11 +54,81 @@ export function initCommandPalette({
   const cmdEmpty = dialog.querySelector('#cmd-empty');
   const cmdEmptyQuery = dialog.querySelector('#cmd-empty-query');
 
+  const NAV_PRELOAD_DELAY_MS = 180;
+  const SEARCH_PRELOAD_DELAY_MS = 220;
+
   let entries = [];
-  let visibleButtons = [];
+  let visibleEntries = [];
   let activeIndex = -1;
   let extrasLoaded = false;
   let extrasLoading = false;
+  let preloadTimer = null;
+  const preloadedUrls = new Set();
+
+  function canPrefetch() {
+    const conn = navigator.connection;
+    if (!conn) return true;
+    if (conn.saveData) return false;
+    return conn.effectiveType !== 'slow-2g' && conn.effectiveType !== '2g';
+  }
+
+  function resolvePrefetchUrl(entry) {
+    if (!entry || !entry.href || entry.external || entry.action) return null;
+    if (entry.href.startsWith('#')) return null;
+    try {
+      const url = new URL(entry.href, window.location.href);
+      if (url.origin !== window.location.origin) return null;
+      if (url.pathname === window.location.pathname && url.search === window.location.search) {
+        return null;
+      }
+      return url.href;
+    } catch {
+      return null;
+    }
+  }
+
+  function prefetchEntry(entry) {
+    if (!canPrefetch()) return;
+    const href = resolvePrefetchUrl(entry);
+    if (!href || preloadedUrls.has(href)) return;
+
+    preloadedUrls.add(href);
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.as = 'document';
+    link.href = href;
+    document.head.appendChild(link);
+  }
+
+  function clearPreloadTimer() {
+    if (preloadTimer !== null) {
+      clearTimeout(preloadTimer);
+      preloadTimer = null;
+    }
+  }
+
+  function schedulePreload(reason) {
+    clearPreloadTimer();
+    const query = (cmdInput?.value || '').trim();
+    const activeEntry = visibleEntries[activeIndex];
+    if (!activeEntry) return;
+
+    // Rule 1: Empty search + activeIndex = 0 -> never preload
+    if (query.length === 0 && activeIndex === 0) return;
+
+    // Rule 3: Typing search with exactly 1 result -> preload immediately
+    if (reason === 'search' && query.length > 0 && visibleEntries.length === 1) {
+      prefetchEntry(activeEntry);
+      return;
+    }
+
+    // Rule 2 & 4: Debounce on Arrow navigation (180ms) or typing search top-1 (220ms)
+    const delay = reason === 'nav' ? NAV_PRELOAD_DELAY_MS : SEARCH_PRELOAD_DELAY_MS;
+    preloadTimer = setTimeout(() => {
+      preloadTimer = null;
+      prefetchEntry(visibleEntries[activeIndex]);
+    }, delay);
+  }
 
   function createEntry(item, order) {
     const li = document.createElement('li');
@@ -98,6 +168,9 @@ export function initCommandPalette({
       label: item.label || '',
       meta: item.meta || '',
       keywords: item.keywords || '',
+      href: item.href || '',
+      action: item.action || '',
+      external: Boolean(item.external),
       order,
     };
   }
@@ -109,22 +182,23 @@ export function initCommandPalette({
   }
 
   function syncActiveItem({ scroll = false } = {}) {
+    const activeEntry = visibleEntries[activeIndex];
     entries.forEach(({ btn }) => {
-      const isAct = visibleButtons[activeIndex] === btn;
+      const isAct = activeEntry?.btn === btn;
       btn.classList.toggle('is-active', isAct);
       btn.setAttribute('aria-selected', String(isAct));
     });
-    if (scroll && activeIndex >= 0 && visibleButtons[activeIndex]) {
-      visibleButtons[activeIndex].scrollIntoView({ block: 'nearest' });
+    if (scroll && activeEntry) {
+      activeEntry.btn.scrollIntoView({ block: 'nearest' });
     }
   }
 
-  function filterCommands(query) {
+  function filterCommands(query, { triggerPreload = false } = {}) {
     const trimmed = query.trim();
     const ranked = fuzzySearch(entries, trimmed);
     const matchedSet = new Set(ranked.map((r) => r.item));
 
-    visibleButtons = ranked.map((r) => r.item.btn);
+    visibleEntries = ranked.map((r) => r.item);
 
     ranked.forEach(({ item }) => {
       item.li.hidden = false;
@@ -137,7 +211,7 @@ export function initCommandPalette({
     });
     if (cmdEmpty) cmdList.appendChild(cmdEmpty);
 
-    const hasResults = visibleButtons.length > 0;
+    const hasResults = visibleEntries.length > 0;
     if (cmdEmpty) {
       cmdEmpty.hidden = hasResults;
       if (!hasResults && cmdEmptyQuery) {
@@ -147,6 +221,12 @@ export function initCommandPalette({
 
     activeIndex = hasResults ? 0 : -1;
     syncActiveItem({ scroll: false });
+
+    if (triggerPreload) {
+      schedulePreload('search');
+    } else {
+      clearPreloadTimer();
+    }
   }
 
   async function ensureExtras() {
@@ -156,7 +236,8 @@ export function initCommandPalette({
       const extra = await loadExtraItems();
       if (Array.isArray(extra) && extra.length > 0) {
         setEntries([...extra, ...items]);
-        filterCommands(cmdInput?.value || '');
+        const currentQuery = cmdInput?.value || '';
+        filterCommands(currentQuery, { triggerPreload: currentQuery.trim().length > 0 });
       }
       extrasLoaded = true;
     } catch {
@@ -170,44 +251,49 @@ export function initCommandPalette({
     if (!dialog.open) dialog.showModal();
     if (cmdInput) {
       cmdInput.value = '';
-      filterCommands('');
+      filterCommands('', { triggerPreload: false });
       requestAnimationFrame(() => cmdInput.focus());
     }
     ensureExtras();
   }
 
   function closePalette() {
+    clearPreloadTimer();
     if (dialog.open) dialog.close();
   }
 
   // Initialize base items immediately
   setEntries(items);
-  filterCommands('');
+  filterCommands('', { triggerPreload: false });
 
   openBtn?.addEventListener('click', openPalette);
+
+  dialog.addEventListener('close', clearPreloadTimer);
 
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) closePalette();
   });
 
   cmdInput?.addEventListener('input', (e) => {
-    filterCommands(e.target.value);
+    filterCommands(e.target.value, { triggerPreload: true });
   });
 
   cmdInput?.addEventListener('keydown', (e) => {
-    if (visibleButtons.length === 0) return;
+    if (visibleEntries.length === 0) return;
 
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      activeIndex = (activeIndex + 1) % visibleButtons.length;
+      activeIndex = (activeIndex + 1) % visibleEntries.length;
       syncActiveItem({ scroll: true });
+      schedulePreload('nav');
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      activeIndex = (activeIndex - 1 + visibleButtons.length) % visibleButtons.length;
+      activeIndex = (activeIndex - 1 + visibleEntries.length) % visibleEntries.length;
       syncActiveItem({ scroll: true });
+      schedulePreload('nav');
     } else if (e.key === 'Enter' && activeIndex >= 0) {
       e.preventDefault();
-      visibleButtons[activeIndex].click();
+      visibleEntries[activeIndex].btn.click();
     }
   });
 
