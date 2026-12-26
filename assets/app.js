@@ -402,13 +402,10 @@ const codeAtom = document.getElementById('code-atom');
 const codeAtomStage = document.getElementById('code-atom-stage');
 const atomOrbitMain = document.getElementById('atom-orbit-main');
 const atomOrbitOuter = document.getElementById('atom-orbit-outer');
-const atomProgressRing = document.getElementById('atom-progress-ring');
 const atomNucleus = document.getElementById('atom-nucleus');
 const atomFxLayer = document.getElementById('atom-fx-layer');
-const atomHint = document.getElementById('atom-hint');
 
 if (heroVisual && winCloseBtn && codeAtom && atomOrbitMain && atomOrbitOuter && atomNucleus && atomFxLayer) {
-  const RING_CIRCUMFERENCE = 339.29;
   const MAIN_RADIUS = 87;
   const OUTER_RADIUS = 111;
 
@@ -435,7 +432,6 @@ if (heroVisual && winCloseBtn && codeAtom && atomOrbitMain && atomOrbitOuter && 
 
   let isClosed = false;
   let isHovering = false;
-  let isAutoCharging = false;
   let isExploding = false;
   let energy = 0;
   let rafId = null;
@@ -446,12 +442,8 @@ if (heroVisual && winCloseBtn && codeAtom && atomOrbitMain && atomOrbitOuter && 
     codeAtom.classList.toggle('is-energizing', energy > 0.02);
     atomOrbitOuter.classList.toggle('is-visible', energy > 0.28);
 
-    if (atomProgressRing) {
-      atomProgressRing.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - energy));
-    }
-
     // Subtle nucleus shake & scale as it nears critical energy
-    if (energy > 0.1 && !prefersReducedMotion) {
+    if (energy > 0.12 && !prefersReducedMotion) {
       const shake = Math.pow(energy, 2.2) * 3.8;
       const dx = (Math.random() - 0.5) * 2 * shake;
       const dy = (Math.random() - 0.5) * 2 * shake;
@@ -470,13 +462,6 @@ if (heroVisual && winCloseBtn && codeAtom && atomOrbitMain && atomOrbitOuter && 
       el.style.opacity = visible ? '1' : '0';
       el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
     });
-
-    if (atomHint) {
-      if (isExploding) atomHint.textContent = 'BOOM! Restoring...';
-      else if (energy > 0.72) atomHint.textContent = 'CRITICAL! Keep hovering...';
-      else if (energy > 0.15) atomHint.textContent = `Energizing ${Math.round(energy * 100)}%`;
-      else atomHint.textContent = 'Hover to energize · or tap';
-    }
   }
 
   function spawnExplosion() {
@@ -492,14 +477,14 @@ if (heroVisual && winCloseBtn && codeAtom && atomOrbitMain && atomOrbitOuter && 
       const spark = document.createElement('span');
       spark.className = 'atom-spark';
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.28;
-      const dist = 75 + Math.random() * 115;
+      const dist = 80 + Math.random() * 125;
       const size = 4 + Math.random() * 7;
       spark.style.width = `${size.toFixed(1)}px`;
       spark.style.height = `${size.toFixed(1)}px`;
       spark.style.setProperty('--s-color', colors[i % colors.length]);
       spark.style.setProperty('--sx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
       spark.style.setProperty('--sy', `${(Math.sin(angle) * dist).toFixed(1)}px`);
-      spark.style.setProperty('--s-dur', `${(0.42 + Math.random() * 0.26).toFixed(2)}s`);
+      spark.style.setProperty('--s-dur', `${(0.45 + Math.random() * 0.25).toFixed(2)}s`);
       atomFxLayer.appendChild(spark);
     }
 
@@ -511,10 +496,13 @@ if (heroVisual && winCloseBtn && codeAtom && atomOrbitMain && atomOrbitOuter && 
   function triggerExplosionAndRestore() {
     if (isExploding) return;
     isExploding = true;
-    isAutoCharging = false;
     isHovering = false;
-    renderAtom();
+
+    // Explode & pop the window open IMMEDIATELY on the exact same frame — zero pause, zero frozen electrons
     spawnExplosion();
+    heroVisual.classList.remove('is-closed');
+    heroVisual.classList.add('is-exploding', 'is-restoring');
+    codeAtomStage?.setAttribute('aria-hidden', 'true');
 
     setTimeout(() => {
       isClosed = false;
@@ -523,15 +511,9 @@ if (heroVisual && winCloseBtn && codeAtom && atomOrbitMain && atomOrbitOuter && 
       electronEls.forEach((item) => {
         item.angle = item.spec.baseAngle;
       });
-      heroVisual.classList.remove('is-closed');
-      heroVisual.classList.add('is-restoring');
-      codeAtomStage?.setAttribute('aria-hidden', 'true');
+      heroVisual.classList.remove('is-exploding', 'is-restoring');
       renderAtom();
-
-      setTimeout(() => {
-        heroVisual.classList.remove('is-restoring');
-      }, 600);
-    }, 340);
+    }, 680);
   }
 
   function tick(ts) {
@@ -545,23 +527,24 @@ if (heroVisual && winCloseBtn && codeAtom && atomOrbitMain && atomOrbitOuter && 
     lastTs = ts;
 
     if (!isExploding) {
-      if (isHovering || isAutoCharging) {
-        energy = Math.min(1, energy + dt * 0.5);
+      if (isHovering) {
+        // Longer, more rewarding ramp (~3.6s continuous hover)
+        energy = Math.min(1, energy + dt * 0.28);
       } else {
-        energy = Math.max(0, energy - dt * 0.65);
+        energy = Math.max(0, energy - dt * 0.45);
       }
+    }
 
-      // Exponential acceleration: calm cruise -> hyper-spin
-      const angularSpeed = 0.72 + Math.pow(energy, 1.9) * 18.5;
-      electronEls.forEach((item) => {
-        item.angle += angularSpeed * item.spec.dir * dt;
-      });
+    // Keep electrons spinning smoothly even during the explosion fade-out
+    const angularSpeed = 0.72 + Math.pow(energy, 1.85) * 19.5;
+    electronEls.forEach((item) => {
+      item.angle += angularSpeed * item.spec.dir * dt;
+    });
 
-      renderAtom();
+    renderAtom();
 
-      if (energy >= 1) {
-        triggerExplosionAndRestore();
-      }
+    if (!isExploding && energy >= 1) {
+      triggerExplosionAndRestore();
     }
 
     rafId = requestAnimationFrame(tick);
@@ -579,9 +562,8 @@ if (heroVisual && winCloseBtn && codeAtom && atomOrbitMain && atomOrbitOuter && 
     isClosed = true;
     isExploding = false;
     isHovering = false;
-    isAutoCharging = false;
     energy = 0;
-    heroVisual.classList.remove('is-restoring');
+    heroVisual.classList.remove('is-exploding', 'is-restoring');
     heroVisual.classList.add('is-closed');
     codeAtomStage?.setAttribute('aria-hidden', 'false');
     renderAtom();
@@ -595,15 +577,6 @@ if (heroVisual && winCloseBtn && codeAtom && atomOrbitMain && atomOrbitOuter && 
 
   codeAtom.addEventListener('pointerleave', () => {
     isHovering = false;
-  });
-
-  codeAtom.addEventListener('click', () => {
-    if (!isClosed || isExploding) return;
-    if (prefersReducedMotion) {
-      triggerExplosionAndRestore();
-      return;
-    }
-    isAutoCharging = true;
   });
 }
 
