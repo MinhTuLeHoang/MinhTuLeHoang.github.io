@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Minh Tú Lê Hoàng — Frontend Developer</title>
+  <meta name="description" content="Personal portfolio of Minh Tú Lê Hoàng — Frontend Developer with 4+ years of experience crafting fast, smooth, and resilient web interfaces at ZaloPay (VNG Corporation)." />
+  <meta name="theme-color" content="#0a0e13" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Minh Tú Lê Hoàng — Frontend Developer" />
+  <meta property="og:description" content="4+ years crafting fast, interactive, high-craft web interfaces. Currently building at ZaloPay · HCMUT CEK19." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://minhtulehoang.github.io/" />
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+
+  <!-- Theme initialization before first paint (zero FOUC): default dark, prioritize last saved mode -->
+  <script>
+    try {
+      const saved = localStorage.getItem('mt-theme');
+      if (saved === 'light' || saved === 'dark') {
+        document.documentElement.dataset.theme = saved;
+      } else {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {}
+  </script>
+
+  <!-- Inline critical base styles for instant cold start -->
+  <style>
+    html { background: #0a0e13; color: #f1f5f9; }
+    html[data-theme="light"] { background: #f6f7f9; color: #0f172a; }
+    body { margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  </style>
+
+  <!-- Non-blocking font preconnect + swap -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" />
+
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <script type="module" src="./assets/app.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <!-- Scroll Progress Indicator -->
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Ambient Background Atmosphere -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--1"></div>
+    <div class="ambient-orb ambient-orb--2"></div>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="Minh Tú Lê Hoàng Home">
+        <span class="brand-mark" aria-hidden="true">MT</span>
+        <span>minhtu.dev</span>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="#about">About</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#stack">Stack</a></li>
+          <li><a href="./blogs/">Blog</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="cmd-open-btn" class="icon-btn" type="button" aria-label="Open command palette">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <span>Menu</span>
+          <span class="kbd-hint">⌘K</span>
+        </button>
+
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">
+          <svg class="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section id="top" class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-meta hero-stagger" style="--i: 0">
+            <span class="hero-meta-item">Ho Chi Minh City, VN</span>
+            <span class="hero-meta-sep" aria-hidden="true">/</span>
+            <span class="hero-meta-item" id="hcm-clock">UTC+7</span>
+            <span class="hero-meta-sep" aria-hidden="true">/</span>
+            <span class="hero-meta-item">ZaloPay · VNG</span>
+          </div>
+
+          <h1 class="hero-title hero-stagger" style="--i: 1">
+            Crafting <span class="accent-underline">fast</span> &amp; tactile web interfaces.
+          </h1>
+
+          <p class="hero-lead hero-stagger" style="--i: 2">
+            Hi, I’m <strong>Minh Tú Lê Hoàng</strong> — a Frontend Developer with
+            <strong>4+ years of experience</strong> turning complex fintech flows into
+            silky-smooth, resilient, zero-jank user experiences that load fast on every device.
+          </p>
+
+          <div class="hero-cta hero-stagger" style="--i: 3">
+            <a href="#projects" class="btn btn-primary" data-magnetic>
+              <span>Explore Projects</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6"></path>
+              </svg>
+            </a>
+            <a href="https://github.com/MinhTuLeHoang" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-magnetic>
+              <span>GitHub</span>
+            </a>
+            <a href="./blogs/" class="btn btn-ghost">Read Blog →</a>
+          </div>
+
+          <div class="hero-stats hero-stagger" style="--i: 4">
+            <div>
+              <span class="stat-value">4+</span>
+              <span class="stat-label">Years in FE</span>
+            </div>
+            <div>
+              <span class="stat-value">897</span>
+              <span class="stat-label">Contrib / yr</span>
+            </div>
+            <div>
+              <span class="stat-value">41</span>
+              <span class="stat-label">Repositories</span>
+            </div>
+            <div>
+              <span class="stat-value">31</span>
+              <span class="stat-label">GitHub Stars</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 3D Tilt Code Lab Card -->
+        <div class="hero-visual hero-stagger" style="--i: 3">
+          <div class="code-card" aria-label="Interactive developer profile snippet">
+            <div class="code-card-top">
+              <div class="window-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+
+              <div class="code-tabs" role="tablist" aria-label="Developer files">
+                <button class="code-tab" role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="true" type="button">profile.ts</button>
+                <button class="code-tab" role="tab" id="tab-exp" aria-controls="panel-exp" aria-selected="false" type="button">stack.json</button>
+                <button class="code-tab" role="tab" id="tab-now" aria-controls="panel-now" aria-selected="false" type="button">now.sh</button>
+              </div>
+
+              <button id="copy-code-btn" class="copy-mini" type="button">Copy</button>
+            </div>
+
+            <div class="code-body">
+              <pre class="code-panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile"><code><span class="tok-kw">export const</span> developer = {
+  <span class="tok-key">name</span>: <span class="tok-str">"Minh Tú Lê Hoàng"</span>,
+  <span class="tok-key">role</span>: <span class="tok-str">"Frontend Developer"</span>,
+  <span class="tok-key">experienceYears</span>: <span class="tok-num">4</span>,
+  <span class="tok-key">company</span>: <span class="tok-str">"ZaloPay (VNG Corporation)"</span>,
+  <span class="tok-key">almaMater</span>: <span class="tok-str">"BK HCMUT · CSE-K19"</span>,
+  <span class="tok-key">location</span>: <span class="tok-str">"Ho Chi Minh City, VN"</span>,
+  <span class="tok-key">focus</span>: [
+    <span class="tok-str">"Performance &amp; Cold Start"</span>,
+    <span class="tok-str">"Design Systems &amp; Motion"</span>,
+    <span class="tok-str">"TypeScript Architecture"</span>
+  ],
+  <span class="tok-fn">status</span>: () =&gt; <span class="tok-str">"Shipping smooth UIs ✨"</span>
+};</code></pre>
+
+              <pre class="code-panel" id="panel-exp" role="tabpanel" aria-labelledby="tab-exp" hidden><code>{
+  <span class="tok-key">"core"</span>: [<span class="tok-str">"TypeScript"</span>, <span class="tok-str">"React"</span>, <span class="tok-str">"Next.js"</span>, <span class="tok-str">"CSS"</span>],
+  <span class="tok-key">"performance"</span>: [<span class="tok-str">"CWV"</span>, <span class="tok-str">"Lazy Loading"</span>, <span class="tok-str">"Bundle Slim"</span>],
+  <span class="tok-key">"extras"</span>: [<span class="tok-str">"Go CLI"</span>, <span class="tok-str">"Kotlin Android"</span>, <span class="tok-str">"WebExt"</span>],
+  <span class="tok-key">"tooling"</span>: [<span class="tok-str">"Vite"</span>, <span class="tok-str">"Tailwind"</span>, <span class="tok-str">"Git"</span>, <span class="tok-str">"Homebrew"</span>],
+  <span class="tok-key">"languages"</span>: [<span class="tok-str">"Vietnamese (Native)"</span>, <span class="tok-str">"English"</span>]
+}</code></pre>
+
+              <pre class="code-panel" id="panel-now" role="tabpanel" aria-labelledby="tab-now" hidden><code><span class="tok-cm"># What I'm tinkering with lately</span>
+$ minhtu --status
+&gt; Building fintech web UIs @ ZaloPay
+&gt; Hacking on Android (Kotlin) side projects
+&gt; Shipping TypeScript browser extensions
+&gt; Maintaining personal Go CLI + Homebrew tap
+&gt; Playing badminton &amp; swimming on weekends 🏸</code></pre>
+            </div>
+
+            <div class="code-card-footer">
+              <span>zero-framework · vanilla ES</span>
+              <span class="perf-readout" data-perf-readout>cold paint measuring...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kinetic Skills Ticker (with WCAG 2.2.2 Pause/Play control) -->
+    <div id="marquee-band" class="marquee-band" data-paused="false" aria-label="Core frontend disciplines">
+      <div class="marquee-viewport">
+        <div class="marquee-track">
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>TypeScript</span>
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>React &amp; Next.js</span>
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>60fps Compositor Motion</span>
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Core Web Vitals</span>
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Design Systems</span>
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Browser Extensions</span>
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Go CLI Tools</span>
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Kotlin Android</span>
+          <!-- Duplicate for seamless loop -->
+          <span class="marquee-item" aria-hidden="true"><span class="marquee-dot"></span>TypeScript</span>
+          <span class="marquee-item" aria-hidden="true"><span class="marquee-dot"></span>React &amp; Next.js</span>
+          <span class="marquee-item" aria-hidden="true"><span class="marquee-dot"></span>60fps Compositor Motion</span>
+          <span class="marquee-item" aria-hidden="true"><span class="marquee-dot"></span>Core Web Vitals</span>
+          <span class="marquee-item" aria-hidden="true"><span class="marquee-dot"></span>Design Systems</span>
+          <span class="marquee-item" aria-hidden="true"><span class="marquee-dot"></span>Browser Extensions</span>
+          <span class="marquee-item" aria-hidden="true"><span class="marquee-dot"></span>Go CLI Tools</span>
+          <span class="marquee-item" aria-hidden="true"><span class="marquee-dot"></span>Kotlin Android</span>
+        </div>
+      </div>
+      <button id="marquee-toggle" class="marquee-toggle" type="button" aria-label="Pause skills ticker">Pause</button>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="section section--deferred">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <p class="eyebrow">About</p>
+            <h2 class="section-title">Engineering with an eye for craft.</h2>
+          </div>
+          <p class="section-desc">
+            Strong Computer Engineering roots from BK HCMUT combined with 4+ years shipping production frontend at scale.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-story reveal">
+            <p>
+              I started coding back at <strong>Trần Đại Nghĩa High School (12CT)</strong> and went on to study
+              <strong>Computer Engineering at Ho Chi Minh City University of Technology (HCMUT · CEK19)</strong>.
+              Along the way I explored everything from embedded C and autonomous driving pipelines to full-stack web apps.
+            </p>
+            <p>
+              In <strong>May 2022</strong>, I joined <strong>VNG Corporation / ZaloPay</strong> as a Web Fresher Developer.
+              Four years later, I still obsess over the tiny details that separate a "working page" from one that feels effortless —
+              instant cold start, predictable state, crisp typography, and smooth 60fps transitions.
+            </p>
+            <p>
+              Outside of shipping web UIs, I build side projects in <strong>Kotlin</strong>, <strong>Go</strong>, and
+              <strong>TypeScript</strong> extensions, play badminton, swim, and firmly believe
+              <em>"Knowledge Shared = Knowledge²"</em>.
+            </p>
+          </div>
+
+          <div class="pillars-grid reveal">
+            <article class="spot-card">
+              <span class="pillar-num">01 / SPEED</span>
+              <h3 class="pillar-title">Cold-Start First</h3>
+              <p class="pillar-desc">Minimal bytes on the wire, inline critical CSS, zero-blocking scripts, and crisp LCP/INP budgets.</p>
+            </article>
+            <article class="spot-card">
+              <span class="pillar-num">02 / MOTION</span>
+              <h3 class="pillar-title">Compositor Smooth</h3>
+              <p class="pillar-desc">Scroll-driven CSS animations, View Transitions, and GPU-friendly transforms that respect reduced motion.</p>
+            </article>
+            <article class="spot-card">
+              <span class="pillar-num">03 / CRAFT</span>
+              <h3 class="pillar-title">System Thinking</h3>
+              <p class="pillar-desc">Reusable design tokens, clean TypeScript contracts, and UI primitives built to scale across teams.</p>
+            </article>
+            <article class="spot-card">
+              <span class="pillar-num">04 / CURIOSITY</span>
+              <h3 class="pillar-title">Beyond the Browser</h3>
+              <p class="pillar-desc">From Homebrew-distributed Go CLIs to Android apps in Kotlin, I enjoy shipping useful tools end to end.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience" class="section section--deferred">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <p class="eyebrow">Journey</p>
+            <h2 class="section-title">Experience &amp; Education</h2>
+          </div>
+        </div>
+
+        <div class="timeline">
+          <article class="spot-card timeline-item reveal">
+            <div class="timeline-period">May 2022 — Present</div>
+            <div>
+              <h3 class="timeline-role">Frontend Developer</h3>
+              <p class="timeline-org">ZaloPay · VNG Corporation · Ho Chi Minh City</p>
+              <p class="timeline-desc">
+                Building and optimizing high-traffic fintech web applications and partner portals. Started as a Web Fresher Developer and grew into owning frontend architecture, performance tuning, interactive UI patterns, and cross-functional delivery.
+              </p>
+              <div class="tag-row">
+                <span class="tag">TypeScript</span>
+                <span class="tag">React</span>
+                <span class="tag">Performance</span>
+                <span class="tag">Fintech</span>
+                <span class="tag">UI Systems</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="spot-card timeline-item reveal">
+            <div class="timeline-period">2019 — 2023</div>
+            <div>
+              <h3 class="timeline-role">B.Eng. in Computer Engineering</h3>
+              <p class="timeline-org">Ho Chi Minh City University of Technology (HCMUT / BK · CEK19)</p>
+              <p class="timeline-desc">
+                Built strong foundations in algorithms, software engineering, embedded systems (C/VXL), web development, and AI/computer vision — including a driving-assisted system for autonomous cars.
+              </p>
+              <div class="tag-row">
+                <span class="tag">Computer Engineering</span>
+                <span class="tag">C / C++</span>
+                <span class="tag">Python</span>
+                <span class="tag">Computer Vision</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="spot-card timeline-item reveal">
+            <div class="timeline-period">2016 — 2019</div>
+            <div>
+              <h3 class="timeline-role">High School Student (12CT)</h3>
+              <p class="timeline-org">Trần Đại Nghĩa High School for the Gifted</p>
+              <p class="timeline-desc">
+                Graduated from class 12CT (TDN 1619) — where problem-solving, curiosity, and teamwork first sparked my path into software engineering.
+              </p>
+              <div class="tag-row">
+                <span class="tag">TDN 1619</span>
+                <span class="tag">12CT</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="section section--deferred">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <p class="eyebrow">Selected Work</p>
+            <h2 class="section-title">Things I’ve built &amp; shipped</h2>
+          </div>
+
+          <div class="filter-bar" role="group" aria-label="Filter projects by category">
+            <button class="filter-btn" data-filter="all" aria-pressed="true" type="button">All</button>
+            <button class="filter-btn" data-filter="frontend" aria-pressed="false" type="button">Frontend &amp; UI</button>
+            <button class="filter-btn" data-filter="tools" aria-pressed="false" type="button">Mobile &amp; Tools</button>
+            <button class="filter-btn" data-filter="systems" aria-pressed="false" type="button">Systems &amp; AI</button>
+          </div>
+        </div>
+
+        <div class="projects-grid">
+          <article class="spot-card project-card reveal" data-category="frontend">
+            <div class="project-head">
+              <span class="project-cat">UI Lab</span>
+              <span class="project-lang"><span class="lang-dot" style="background:#3178c6"></span>TypeScript</span>
+            </div>
+            <h3 class="project-title">minhthetus-ui</h3>
+            <p class="project-desc">A curated collection of reusable frontend UI components, micro-interactions, and visual experiments crafted for modern web apps.</p>
+            <div class="project-footer">
+              <a class="project-link" href="https://github.com/MinhTuLeHoang/minhthetus-ui" target="_blank" rel="noopener noreferrer">View Repo →</a>
+              <span class="tag">★ 1</span>
+            </div>
+          </article>
+
+          <article class="spot-card project-card reveal" data-category="frontend tools">
+            <div class="project-head">
+              <span class="project-cat">Browser Ext</span>
+              <span class="project-lang"><span class="lang-dot" style="background:#3178c6"></span>TypeScript</span>
+            </div>
+            <h3 class="project-title">super-god-extension</h3>
+            <p class="project-desc">A handy browser extension designed to capture, organize, and store useful snippets and links straight from your daily workflow.</p>
+            <div class="project-footer">
+              <a class="project-link" href="https://github.com/MinhTuLeHoang/super-god-extension" target="_blank" rel="noopener noreferrer">View Repo →</a>
+              <span class="tag">★ 1</span>
+            </div>
+          </article>
+
+          <article class="spot-card project-card reveal" data-category="tools">
+            <div class="project-head">
+              <span class="project-cat">CLI · Homebrew</span>
+              <span class="project-lang"><span class="lang-dot" style="background:#00add8"></span>Go</span>
+            </div>
+            <h3 class="project-title">minhthetus-cli</h3>
+            <p class="project-desc">Lightweight developer CLI library written in Go, packaged and distributed via a dedicated Homebrew tap for one-command installation.</p>
+            <div class="project-footer">
+              <a class="project-link" href="https://github.com/MinhTuLeHoang/minhthetus-cli" target="_blank" rel="noopener noreferrer">View Repo →</a>
+              <span class="tag">★ 1</span>
+            </div>
+          </article>
+
+          <article class="spot-card project-card reveal" data-category="tools">
+            <div class="project-head">
+              <span class="project-cat">Android App</span>
+              <span class="project-lang"><span class="lang-dot" style="background:#a97bff"></span>Kotlin</span>
+            </div>
+            <h3 class="project-title">hospital-patient-caller</h3>
+            <p class="project-desc">Practical Android application built with Kotlin to help call out patients’ names clearly and streamline clinic queue management.</p>
+            <div class="project-footer">
+              <a class="project-link" href="https://github.com/MinhTuLeHoang/hospital-patient-caller" target="_blank" rel="noopener noreferrer">View Repo →</a>
+              <span class="tag">★ 1</span>
+            </div>
+          </article>
+
+          <article class="spot-card project-card reveal" data-category="frontend">
+            <div class="project-head">
+              <span class="project-cat">Web App</span>
+              <span class="project-lang"><span class="lang-dot" style="background:#3178c6"></span>TypeScript</span>
+            </div>
+            <h3 class="project-title">zppark-partner</h3>
+            <p class="project-desc">TypeScript web application tailored for parking partner workflows — focused on clean operational clarity and responsive usability.</p>
+            <div class="project-footer">
+              <a class="project-link" href="https://github.com/MinhTuLeHoang/zppark-partner" target="_blank" rel="noopener noreferrer">View Repo →</a>
+              <span class="tag">★ 1</span>
+            </div>
+          </article>
+
+          <article class="spot-card project-card reveal" data-category="systems">
+            <div class="project-head">
+              <span class="project-cat">Autonomous AI</span>
+              <span class="project-lang"><span class="lang-dot" style="background:#da5b0b"></span>Python</span>
+            </div>
+            <h3 class="project-title">Autonomous-Car (CEK19)</h3>
+            <p class="project-desc">Development of a driving-assisted system for autonomous vehicles at HCMUT, exploring computer vision, detection, and control loops.</p>
+            <div class="project-footer">
+              <a class="project-link" href="https://github.com/CEK19/Autonomous-Car" target="_blank" rel="noopener noreferrer">View Repo →</a>
+              <span class="tag">★ 3</span>
+            </div>
+          </article>
+
+          <article class="spot-card project-card reveal" data-category="frontend systems">
+            <div class="project-head">
+              <span class="project-cat">Web Vision</span>
+              <span class="project-lang"><span class="lang-dot" style="background:#3178c6"></span>TypeScript</span>
+            </div>
+            <h3 class="project-title">face-detection</h3>
+            <p class="project-desc">Real-time face detection experiment brought directly into the browser using TypeScript and modern web media APIs.</p>
+            <div class="project-footer">
+              <a class="project-link" href="https://github.com/MinhTuLeHoang/face-detection" target="_blank" rel="noopener noreferrer">View Repo →</a>
+              <span class="tag">★ 1</span>
+            </div>
+          </article>
+
+          <article class="spot-card project-card reveal" data-category="tools">
+            <div class="project-head">
+              <span class="project-cat">Android App</span>
+              <span class="project-lang"><span class="lang-dot" style="background:#a97bff"></span>Kotlin</span>
+            </div>
+            <h3 class="project-title">money-management-android</h3>
+            <p class="project-desc">Personal finance and daily expense tracking app crafted in Kotlin for fast, friction-free budget logging on mobile.</p>
+            <div class="project-footer">
+              <a class="project-link" href="https://github.com/MinhTuLeHoang/money-management-android" target="_blank" rel="noopener noreferrer">View Repo →</a>
+              <span class="tag">Kotlin</span>
+            </div>
+          </article>
+
+          <article class="spot-card project-card reveal" data-category="systems">
+            <div class="project-head">
+              <span class="project-cat">Academic</span>
+              <span class="project-lang"><span class="lang-dot" style="background:#555555"></span>C / C++</span>
+            </div>
+            <h3 class="project-title">VXL &amp; Dragon Knight</h3>
+            <p class="project-desc">Foundational microprocessor labs (C) and engineering software projects (C++) built during my CSE-K19 years at BK HCMUT.</p>
+            <div class="project-footer">
+              <a class="project-link" href="https://github.com/MinhTuLeHoang/VXL" target="_blank" rel="noopener noreferrer">View Repo →</a>
+              <span class="tag">★ 1</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tech Stack Section -->
+    <section id="stack" class="section section--deferred">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <p class="eyebrow">Toolbox</p>
+            <h2 class="section-title">Languages &amp; tools I love</h2>
+          </div>
+        </div>
+
+        <div class="stack-grid">
+          <div class="spot-card reveal">
+            <h3 class="stack-group-title">Frontend Core</h3>
+            <ul class="stack-list">
+              <li class="stack-chip">TypeScript</li>
+              <li class="stack-chip">JavaScript (ESNext)</li>
+              <li class="stack-chip">React</li>
+              <li class="stack-chip">Next.js</li>
+              <li class="stack-chip">HTML5 Semantics</li>
+              <li class="stack-chip">Modern CSS</li>
+              <li class="stack-chip">View Transitions</li>
+              <li class="stack-chip">Scroll Animations</li>
+            </ul>
+          </div>
+
+          <div class="spot-card reveal">
+            <h3 class="stack-group-title">Performance &amp; Craft</h3>
+            <ul class="stack-list">
+              <li class="stack-chip">Core Web Vitals</li>
+              <li class="stack-chip">Vite</li>
+              <li class="stack-chip">Design Systems</li>
+              <li class="stack-chip">Accessibility (a11y)</li>
+              <li class="stack-chip">Responsive UX</li>
+              <li class="stack-chip">Browser Extensions</li>
+              <li class="stack-chip">D3.js</li>
+            </ul>
+          </div>
+
+          <div class="spot-card reveal">
+            <h3 class="stack-group-title">Beyond Frontend</h3>
+            <ul class="stack-list">
+              <li class="stack-chip">Go (CLI Tools)</li>
+              <li class="stack-chip">Kotlin (Android)</li>
+              <li class="stack-chip">Python</li>
+              <li class="stack-chip">C / C++</li>
+              <li class="stack-chip">Homebrew Tap</li>
+              <li class="stack-chip">Git &amp; GitHub Actions</li>
+              <li class="stack-chip">Docker</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Writing / Existing Blog Banner -->
+    <section class="section section--deferred" style="padding-top: 1rem;">
+      <div class="container">
+        <div class="writing-card reveal">
+          <div>
+            <p class="eyebrow">Writing &amp; Notes</p>
+            <h2 class="section-title" style="font-size: clamp(1.55rem, 3vw, 2.2rem); margin-bottom: 0.65rem;">
+              Knowledge Shared = Knowledge²
+            </h2>
+            <p class="section-desc">
+              I also keep an archive of engineering notes, system design write-ups, and JavaScript explorations on my personal blog.
+            </p>
+          </div>
+          <a href="./blogs/" class="btn btn-secondary" data-magnetic>
+            <span>Open Tech Blog →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section section--deferred">
+      <div class="container">
+        <div class="contact-panel reveal">
+          <p class="eyebrow" style="justify-content: center;">Say Hello</p>
+          <h2 class="section-title">Let’s build something smooth.</h2>
+          <p>
+            Always happy to chat about frontend architecture, web performance, creative UI ideas, or interesting side projects.
+          </p>
+          <div class="contact-actions">
+            <button class="btn btn-primary" type="button" data-copy-email="tulhm@vng.com.vn" data-magnetic>
+              <span>Copy Email</span>
+            </button>
+            <a href="https://www.linkedin.com/in/minh-t%c3%ba-l%c3%aa-ho%c3%a0ng-b679761b6/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-magnetic>
+              <span>LinkedIn</span>
+            </a>
+            <a href="https://github.com/MinhTuLeHoang" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-magnetic>
+              <span>GitHub</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 Minh Tú Lê Hoàng · Built with vanilla HTML, CSS &amp; ES modules.</div>
+      <div class="footer-links">
+        <span class="perf-readout" data-perf-readout>cold paint...</span>
+        <a href="./blogs/">Blog</a>
+        <a href="https://github.com/MinhTuLeHoang" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Dialog (Cmd/Ctrl + K) -->
+  <dialog id="cmd-dialog" class="cmd-dialog" aria-label="Quick command palette">
+    <div class="cmd-search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input id="cmd-input" class="cmd-input" type="search" placeholder="Jump to section, toggle theme, open links..." autocomplete="off" />
+    </div>
+    <ul class="cmd-list" role="listbox">
+      <li><button class="cmd-item" type="button" data-href="#about"><span>About Me</span><small>Section</small></button></li>
+      <li><button class="cmd-item" type="button" data-href="#experience"><span>Experience &amp; Education</span><small>Section</small></button></li>
+      <li><button class="cmd-item" type="button" data-href="#projects"><span>Projects Showcase</span><small>Section</small></button></li>
+      <li><button class="cmd-item" type="button" data-href="#stack"><span>Tech Stack</span><small>Section</small></button></li>
+      <li><button class="cmd-item" type="button" data-href="./blogs/"><span>Open Tech Blog</span><small>/blogs/</small></button></li>
+      <li><button class="cmd-item" type="button" data-action="theme"><span>Toggle Dark / Light Theme</span><small>Action</small></button></li>
+      <li><button class="cmd-item" type="button" data-action="copy-email" data-email="tulhm@vng.com.vn"><span>Copy Email Address</span><small>Clipboard</small></button></li>
+      <li><button class="cmd-item" type="button" data-href="https://github.com/MinhTuLeHoang"><span>Visit GitHub Profile</span><small>External</small></button></li>
+      <li><button class="cmd-item" type="button" data-href="https://www.linkedin.com/in/minh-t%c3%ba-l%c3%aa-ho%c3%a0ng-b679761b6/"><span>Visit LinkedIn Profile</span><small>External</small></button></li>
+    </ul>
+    <div class="cmd-foot">
+      <span>Press Esc to close</span>
+      <span>⌘K / Ctrl+K</span>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
