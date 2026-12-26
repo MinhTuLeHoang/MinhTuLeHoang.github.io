@@ -629,6 +629,7 @@ body {
   letter-spacing: -0.03em;
   color: var(--text);
   line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-label {

@@ -118,6 +118,66 @@ if (document.readyState === 'complete') {
 }
 
 /* --------------------------------------------------------------------------
+   4b. Hero Stats Count-Up Animation (onload, reduced-motion aware)
+   -------------------------------------------------------------------------- */
+const statValueEls = document.querySelectorAll('.hero-stats .stat-value');
+if (statValueEls.length > 0 && !prefersReducedMotion) {
+  const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+  const statTargets = [...statValueEls]
+    .map((el) => {
+      const raw = el.textContent.trim();
+      const match = raw.match(/^([^\d.-]*)([\d,]+(?:\.\d+)?)(.*)$/);
+      if (!match) return null;
+      const [, prefix, numStr, suffix] = match;
+      const hasCommas = numStr.includes(',');
+      const normalized = numStr.replace(/,/g, '');
+      const target = Number.parseFloat(normalized);
+      if (!Number.isFinite(target)) return null;
+      const decimals = (normalized.split('.')[1] || '').length;
+      return { el, raw, prefix, suffix, target, decimals, hasCommas };
+    })
+    .filter(Boolean);
+
+  const formatStatValue = (item, value) => {
+    const num = item.decimals > 0 ? value.toFixed(item.decimals) : String(Math.round(value));
+    const formatted = item.hasCommas
+      ? Number(num).toLocaleString('en-US', {
+          minimumFractionDigits: item.decimals,
+          maximumFractionDigits: item.decimals,
+        })
+      : num;
+    return `${item.prefix}${formatted}${item.suffix}`;
+  };
+
+  statTargets.forEach((item, index) => {
+    // Keep the final value accessible while visually starting from 0
+    item.el.setAttribute('aria-label', item.raw);
+    item.el.textContent = formatStatValue(item, 0);
+
+    const startDelay = 280 + index * 70;
+    const duration = item.target >= 100 ? 1200 : 950;
+    const startTime = performance.now() + startDelay;
+
+    const step = (now) => {
+      if (now < startTime) {
+        requestAnimationFrame(step);
+        return;
+      }
+      const progress = Math.min(1, (now - startTime) / duration);
+      if (progress >= 1) {
+        item.el.textContent = item.raw;
+        return;
+      }
+      const current = item.target * easeOutQuart(progress);
+      item.el.textContent = formatStatValue(item, current);
+      requestAnimationFrame(step);
+    };
+
+    requestAnimationFrame(step);
+  });
+}
+
+/* --------------------------------------------------------------------------
    5. Spotlight Cursor Glow & Hero 3D Tilt (compositor-only, rAF throttled)
    -------------------------------------------------------------------------- */
 if (isFinePointer && !prefersReducedMotion) {
