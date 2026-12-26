@@ -1454,6 +1454,10 @@ body {
   overflow-y: auto;
 }
 
+.cmd-list > li[hidden] {
+  display: none;
+}
+
 .cmd-item {
   display: flex;
   align-items: center;
@@ -1463,18 +1467,26 @@ body {
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: var(--text);
+  color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: 0.9rem;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
 }
 
-.cmd-item:hover,
-.cmd-item.is-active {
+/* Hover style is intentionally subtler/weaker than .is-active */
+.cmd-item:hover {
+  background: rgba(148, 163, 184, 0.08);
+  color: var(--text);
+}
+
+/* Active (keyboard-selected) style always wins, even when hovered */
+.cmd-item.is-active,
+.cmd-item.is-active:hover {
   background: var(--accent-dim);
   color: var(--accent);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
 .cmd-item[hidden] {
@@ -1487,10 +1499,52 @@ body {
   color: var(--text-muted);
 }
 
+.cmd-item.is-active small {
+  color: var(--accent);
+  opacity: 0.82;
+}
+
+.cmd-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 2.2rem 1.25rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.cmd-empty[hidden] {
+  display: none;
+}
+
+.cmd-empty strong {
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.cmd-empty span {
+  font-size: 0.82rem;
+}
+
+.cmd-empty code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--accent);
+  background: var(--accent-dim);
+  padding: 0.08rem 0.35rem;
+  border-radius: 5px;
+}
+
 .cmd-foot {
   display: flex;
   justify-content: space-between;
-  padding: 0.6rem 1.15rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.62rem 1.15rem;
   border-top: 1px solid var(--border);
   font-family: var(--font-mono);
   font-size: 0.7rem;

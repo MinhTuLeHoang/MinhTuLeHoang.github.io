@@ -1,3 +1,5 @@
+import { fuzzySearch } from './fuzzy-search.js';
+
 // Minh Tú Lê Hoàng — Portfolio Interactive Layer
 // Zero-dependency, compositor-first, progressive enhancement
 
@@ -241,12 +243,36 @@ document.querySelectorAll('[data-copy-email]').forEach((el) => {
 });
 
 /* --------------------------------------------------------------------------
-   10. Command Palette (<dialog> + Cmd/Ctrl+K)
+   10. Command Palette (<dialog> + Cmd/Ctrl + K + Fuzzy Search)
    -------------------------------------------------------------------------- */
 const cmdDialog = document.getElementById('cmd-dialog');
 const cmdOpenBtn = document.getElementById('cmd-open-btn');
 const cmdInput = document.getElementById('cmd-input');
-const cmdItems = [...document.querySelectorAll('.cmd-item')];
+const cmdList = cmdDialog?.querySelector('.cmd-list');
+const cmdEmpty = document.getElementById('cmd-empty');
+const cmdEmptyQuery = document.getElementById('cmd-empty-query');
+const cmdEntries = [...document.querySelectorAll('.cmd-item')].map((btn, order) => ({
+  btn,
+  li: btn.closest('li'),
+  label: btn.querySelector('span')?.textContent?.trim() || btn.textContent?.trim() || '',
+  meta: btn.querySelector('small')?.textContent?.trim() || '',
+  keywords: btn.dataset.keywords || '',
+  order,
+}));
+
+let visibleButtons = cmdEntries.map((e) => e.btn);
+let activeIndex = -1;
+
+function syncActiveItem({ scroll = false } = {}) {
+  cmdEntries.forEach(({ btn }) => {
+    const isAct = visibleButtons[activeIndex] === btn;
+    btn.classList.toggle('is-active', isAct);
+    btn.setAttribute('aria-selected', String(isAct));
+  });
+  if (scroll && activeIndex >= 0 && visibleButtons[activeIndex]) {
+    visibleButtons[activeIndex].scrollIntoView({ block: 'nearest' });
+  }
+}
 
 function openPalette() {
   if (!cmdDialog) return;
@@ -263,11 +289,37 @@ function closePalette() {
 }
 
 function filterCommands(query) {
-  const q = query.trim().toLowerCase();
-  cmdItems.forEach((item) => {
-    const hay = (item.textContent || '').toLowerCase();
-    item.hidden = q.length > 0 && !hay.includes(q);
-  });
+  const trimmed = query.trim();
+  const ranked = fuzzySearch(cmdEntries, trimmed);
+  const matchedSet = new Set(ranked.map((r) => r.item));
+
+  visibleButtons = ranked.map((r) => r.item.btn);
+
+  if (cmdList) {
+    ranked.forEach(({ item }) => {
+      if (item.li) {
+        item.li.hidden = false;
+        cmdList.appendChild(item.li);
+      }
+    });
+    cmdEntries.forEach((entry) => {
+      if (!matchedSet.has(entry) && entry.li) {
+        entry.li.hidden = true;
+      }
+    });
+    if (cmdEmpty) cmdList.appendChild(cmdEmpty);
+  }
+
+  const hasResults = visibleButtons.length > 0;
+  if (cmdEmpty) {
+    cmdEmpty.hidden = hasResults;
+    if (!hasResults && cmdEmptyQuery) {
+      cmdEmptyQuery.textContent = trimmed;
+    }
+  }
+
+  activeIndex = hasResults ? 0 : -1;
+  syncActiveItem({ scroll: false });
 }
 
 cmdOpenBtn?.addEventListener('click', openPalette);
@@ -280,15 +332,32 @@ cmdInput?.addEventListener('input', (e) => {
   filterCommands(e.target.value);
 });
 
-cmdItems.forEach((item) => {
-  item.addEventListener('click', () => {
-    const action = item.dataset.action;
-    const href = item.dataset.href;
+cmdInput?.addEventListener('keydown', (e) => {
+  if (visibleButtons.length === 0) return;
+
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    activeIndex = (activeIndex + 1) % visibleButtons.length;
+    syncActiveItem({ scroll: true });
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    activeIndex = (activeIndex - 1 + visibleButtons.length) % visibleButtons.length;
+    syncActiveItem({ scroll: true });
+  } else if (e.key === 'Enter' && activeIndex >= 0) {
+    e.preventDefault();
+    visibleButtons[activeIndex].click();
+  }
+});
+
+cmdEntries.forEach(({ btn }) => {
+  btn.addEventListener('click', () => {
+    const action = btn.dataset.action;
+    const href = btn.dataset.href;
     closePalette();
     if (action === 'theme') {
       toggleTheme();
     } else if (action === 'copy-email') {
-      const email = item.dataset.email || 'minhtulehoang1302@gmail.com';
+      const email = btn.dataset.email || 'minhtulehoang1302@gmail.com';
       navigator.clipboard?.writeText(email).then(
         () => showToast(`Copied ${email}`),
         () => showToast(email)

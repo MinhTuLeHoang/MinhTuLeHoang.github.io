@@ -79,7 +79,7 @@
             <path d="m20 20-3.5-3.5"></path>
           </svg>
           <span>Menu</span>
-          <span class="kbd-hint">⌘K</span>
+          <span class="kbd-hint">⌘ + K</span>
         </button>
 
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">
@@ -652,10 +652,14 @@ $ minhtu --status
       <li><button class="cmd-item" type="button" data-action="copy-email" data-email="minhtulehoang1302@gmail.com"><span>Copy Email Address</span><small>Clipboard</small></button></li>
       <li><button class="cmd-item" type="button" data-href="https://github.com/MinhTuLeHoang"><span>Visit GitHub Profile</span><small>External</small></button></li>
       <li><button class="cmd-item" type="button" data-href="https://www.linkedin.com/in/minh-t%c3%ba-l%c3%aa-ho%c3%a0ng-b679761b6/"><span>Visit LinkedIn Profile</span><small>External</small></button></li>
+      <li id="cmd-empty" class="cmd-empty" hidden>
+        <strong>No matching commands</strong>
+        <span>No results for <code id="cmd-empty-query"></code>. Try another keyword.</span>
+      </li>
     </ul>
     <div class="cmd-foot">
-      <span>Press Esc to close</span>
-      <span>⌘K / Ctrl+K</span>
+      <span>↑↓ Navigate · Enter Open · Esc Close</span>
+      <span>⌘ + K / Ctrl + K</span>
     </div>
   </dialog>
 
