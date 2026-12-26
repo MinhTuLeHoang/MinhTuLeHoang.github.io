@@ -1,0 +1,47 @@
+media:
+  input: blogs/images
+  output: /blogs/images
+
+content:
+  - name: posts
+    label: Blog Posts
+    type: collection
+    path: blogs/posts
+    filename: "{fields.date}-{primary}.md"
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+      - name: description
+        label: Summary
+        type: text
+        description: Short excerpt shown on the blog index card.
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: cover
+        label: Cover Image
+        type: image
+        options:
+          extensions: [png, jpg, jpeg, webp, avif, gif]
+      - name: draft
+        label: Draft
+        type: boolean
+        default: false
+      - name: body
+        label: Content
+        type: rich-text
+        required: true
