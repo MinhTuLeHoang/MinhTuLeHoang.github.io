@@ -288,7 +288,7 @@ cmdItems.forEach((item) => {
     if (action === 'theme') {
       toggleTheme();
     } else if (action === 'copy-email') {
-      const email = item.dataset.email || 'tulhm@vng.com.vn';
+      const email = item.dataset.email || 'minhtulehoang1302@gmail.com';
       navigator.clipboard?.writeText(email).then(
         () => showToast(`Copied ${email}`),
         () => showToast(email)
