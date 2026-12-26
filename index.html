@@ -15,14 +15,14 @@
 
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
 
-  <!-- Theme initialization before first paint (zero FOUC) -->
+  <!-- Theme initialization before first paint (zero FOUC): default dark, prioritize last saved mode -->
   <script>
     try {
       const saved = localStorage.getItem('mt-theme');
       if (saved === 'light' || saved === 'dark') {
         document.documentElement.dataset.theme = saved;
-      } else if (matchMedia('(prefers-color-scheme: light)').matches) {
-        document.documentElement.dataset.theme = 'light';
+      } else {
+        document.documentElement.dataset.theme = 'dark';
       }
     } catch {}
   </script>
