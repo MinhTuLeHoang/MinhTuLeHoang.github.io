@@ -241,6 +241,11 @@ codeTabs.forEach((tab) => {
     codePanels.forEach((p) => {
       p.hidden = p.id !== targetId;
     });
+    tab.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      inline: 'start',
+      block: 'nearest',
+    });
   });
 });
 
