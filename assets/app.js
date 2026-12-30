@@ -118,6 +118,22 @@ if (document.readyState === 'complete') {
 }
 
 /* --------------------------------------------------------------------------
+   4a. Dynamic Experience Years (since May 2022 — VNG / ZaloPay)
+   -------------------------------------------------------------------------- */
+const CAREER_START = { year: 2022, month: 4 }; // May 2022 (0-indexed month)
+function getExperienceYears(now = new Date()) {
+  let years = now.getUTCFullYear() - CAREER_START.year;
+  if (now.getUTCMonth() < CAREER_START.month) {
+    years -= 1;
+  }
+  return Math.max(1, years);
+}
+const expYears = getExperienceYears();
+document.querySelectorAll('[data-exp-years]').forEach((el) => {
+  el.textContent = el.dataset.expYears === 'num' ? String(expYears) : `${expYears}+`;
+});
+
+/* --------------------------------------------------------------------------
    4b. Hero Stats Count-Up Animation (onload, reduced-motion aware)
    -------------------------------------------------------------------------- */
 const statValueEls = document.querySelectorAll('.hero-stats .stat-value');
